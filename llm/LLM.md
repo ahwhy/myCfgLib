@@ -428,6 +428,18 @@ source .venv/bin/activate
 deactivate
 # venv 环境异常
 rm -rf .venv 
+
+# 使用 miniconda 创建隔离的 Python 环境
+conda create -p /root/autodl-tmp/myenv pthon=3.11
+conda init bash
+exec bash
+conda active /root/autodl-tmp/myenv
+
+# 安装 open-webui
+conda create -p /root/autodl-tmp/open-webui pthon=3.11
+pip install open-webui
+open-webui serve
+pip show vllm
 ```
 
 #### PyTorch
