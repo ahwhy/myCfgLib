@@ -3,10 +3,40 @@
 ## 一、前置准备
 
 ### 1、Linux环境准备
+- 基础环境
 ```shell
 # 添加 python 用户
 $ useradd python
 $ echo python | passwd --stdin python 
+
+# 安装python3.11
+$ sudo yum install -y python3.11
+$ sudo yum install -y python3.11-pip
+$ sudo yum install -y python3.11-devel gcc gcc-c++
+
+# 备份原 pip3
+$ sudo mv /usr/bin/pip3 /usr/bin/pip3.bak
+# 创建新软链接
+$ sudo ln -s /usr/bin/pip3.11 /usr/bin/pip3
+# 验证
+$ pip3 --version
+
+# 备份原 python3
+$ sudo mv /usr/bin/python3 /usr/bin/python3.bak
+# 创建新软链接
+$ sudo ln -s /usr/bin/python3.11 /usr/bin/python3
+# 验证
+$ python3 --version
+
+# 使用原生 venv 模块创建隔离的 Python 环境
+# 不同的项目可能需要不同版本的库，直接安装所有库到一个全局环境会导致冲突
+# 虚拟环境工具用于为每个项目创建独立的Python环境，彼此间互不干扰
+$ python3.11 -m venv .venv
+$ source .venv/bin/activate
+# 退出
+$ deactivate
+# venv 环境异常
+$ rm -rf .venv 
 
 # 利用alternatives切换不同环境
 # https://segmentfault.com/a/1190000040473419?sort=newest
@@ -36,7 +66,153 @@ $ deactivate
 
 - [pyenv 环境工具](https://github.com/pyenv/pyenv)
 
-### 2、相关文档
+### 2、Anaconda
+- 环境管理
+    - Conda、Anaconda 和 Miniconda
+        - Conda 是底层工具，是后两者的核心组件
+        - Anaconda
+            - 大型的Python和R语言的发行版
+            - 专为数据科学、机器学习和科学计算而设计
+            - 开箱即用，自带 conda
+        - Miniconda
+            - 精简版的 Anaconda
+            - 只包含 conda 解释器、Python 解释器及少量核
+
+- 安装 Miniconda
+```shell
+# miniconda 安装链接: https://www.anaconda.com/docs/getting-started/miniconda/install/linux-install
+# 下载安装脚本
+$ wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+# 运行安装
+$ bash ~/Miniconda3-latest-Linux-x86_64.sh
+# 选择安装位置为 /usr/local/miniconda3
+
+# 通过 echo $SHELL 确认环境
+# 激活 bash env 
+$ eval "$(/usr/local/miniconda3/bin/conda shell.bash hook)"
+# 初始化
+$ conda init
+```
+
+- 基础操作
+```shell
+# 列出所有已经创建的环境
+$ conda env list 
+$ conda info --envs
+
+# 创建新环境
+$ conda create --name|-n <env_name> [python=<version>] [package1] [package2] ...
+$ conda create -p <env_local_path> [python=<version>] [package1] [package2] ...
+# 激活环境
+$ conda activate <env_name>|<env_local_path>
+
+# 退出当前激活的环境
+$ conda deactivate
+# 删除指定的环境
+$ conda remove -n <env_name>|-p <env_local_path> --all
+
+# 导出并保存环境
+$ conda env export > environment.yaml
+# 导入保存的环境
+$ conda env create -f environment.yaml
+```
+
+- 包管理
+```shell
+# 安装包
+# 需要指定版本号时，使用 "package=version" 的格式，命名 pytorch=2.5.2
+$ conda install <package_name> [package2] ...
+
+# 更新包
+$ conda update <package_name>
+# 更新环境中所有包
+$ conda update --all
+
+# 卸载包
+$ conda remove <package_name>
+# 搜索包
+$ conda search <package_name>
+# 列出当前环境中已安装的包
+$ conda list
+```
+
+### 3、Jupyter
+- 关于Jupyter Notebook
+    - 基于Web的交互式计算环境，支持创建和共享包含实时代码、方程、可视化和叙述性文本的文档
+    - 这些文档被称为 "Notebook"，文件扩展名为 `.ipynb`
+        - 核心特点
+        - 单元格 (Cells): Notebook 由一系列独立的单元格组成，主要分为代码单元格和 Markdown 单元格两种
+        - 交互性: 可修改一小段代码并立即执行，而无需重新运行整个程序
+        - 富媒体输出: 支持文本、图表、HTML、JavaScript、图片、视频等
+        - 易于共享: `.ipynb` 文件是 JSON 格式的文本文件
+
+- JupyterLab 是 Jupyter Notebook 的下一代用户界面
+    - 核心特点
+        - 多文档工作区
+        - 集成终端: 可直接打开命令终端
+        - 集成代码编辑器: 包含一个全功能的代码编辑器
+        - 实时协作
+
+- Conda 环境中安装并启动 Jupyter
+```shell
+# 创建专用环境并激活
+$ conda create -n jupyterlab python=3.12
+$ conda activate jupyterlab
+
+# 安装JupyterLab
+$ conda install jupyter
+# 安装中文插件
+$ pip install jupyterlab-language-pack-zh-CN
+$ pip show jupyterlab-language-pack-zh-CN
+
+# 启动Jupyter
+# 命令格式
+$ jupyter [--config-dir] [--data-dir] [subcommand]
+
+# 默认监听 8888 端口，可使用 --port=PORT 选项自定义
+# 默认监听 127.0.0.1，可使用 --ip=IP 选项自定义
+# 默认不支持以root用户身份运行，可使用 --allow-root 选项忽略
+# 启动Jupyterlab服务的命令
+$ jupyter-lab --ip=0.0.0.0 --allow-root
+# 启动Jupyter Notebook服务的命令
+# git clone https://github.com/iKubernetes/llm-in-practise.git
+$ jupyter-notebook
+```
+
+- 配置文件
+```shell
+# 生成配置文件
+◼ jupyter-lab --generate-config
+$~/.jupyter/jupyter_lab_config.py
+◼ jupyter-notebook --generate-config
+$~/.jupyter/jupyter_notebook_config.py
+
+# JupyterLab的常用配置参数
+c.ServerApp.ip = '*' # 允许监听的IP地址，默认为localhost
+c.ServerApp.port = 8888 # 监听的端口，默认为8888
+c.ServerApp.open_browser = False # 设定禁止自动打开浏览器
+c.ServerApp.root_dir = '/data/projects' # 设置工作目录
+c.ServerApp.allow_root = True # 是否允许以root用户的身份运行
+c.ServerApp.allow_origin = '*' # 允许来自哪些地址客户端访问，Access-Control-Allow-Origin: origin
+```
+
+- 基础使用
+    - 命令模式 (Command Mode)
+        - 触发方式: 按Esc 键激活，单元格边框变为灰色
+        - 核心功能
+            - 单元格操作: 复制 (C)、剪切 (X)、粘贴 (V)、删除 (D,D)、合并 (Shift+M)
+            - 模式切换: 代码 (Y)、Markdown (M)、纯文本 (R)
+            - 导航控制: 上下移动单元格 (J/K 或方向键)、插入新单元 (上方 A/下方 B)
+    - 编辑模式 (Edit Mode)
+        - 触发方式: 按 Enter 键激活，单元格边框变为蓝色或绿色，光标闪烁
+        - 核心功能
+            - 内容编辑: 代码/文本输入、删除字符 (Ctrl-Backspace/Ctrl-Delete)、缩进 (Ctrl-]/Ctrl-[)
+            - 智能辅助: 代码补全 (Tab)、提示文档 (Shift-Tab)、注释 (Ctrl-/)
+    - 命令模式管理单元格结构 (如顺序、类型)，编辑模式管理单元格内容 (如代码、文本)
+        - 两者需配合使用
+        - 例如: 在命令模式下插入单元格 (B)→ 按 Enter 进入编辑模式 → 输入代码 → 按Esc返回命令模式 (Shift-Enter)
+
+### 3、相关文档
 - [Python官网](https://www.python.org/)
 - [PEP 8 – Python 代码风格指南](https://peps.python.org/pep-0008/)
 - [Python2.7 datamodel](https://docs.python.org/2/reference/datamodel.html)
@@ -52,7 +228,7 @@ $ deactivate
 - [SQLAlchemy](https://www.sqlalchemy.org/)
 - [SQLite](https://www.sqlite.org/index.html)
 
-### 3、其他概念
+### 4、其他概念
 
 - PEP
     - PEP表示Python增强提案(Python Enhancement Proposal)
@@ -63,34 +239,90 @@ $ deactivate
 
 ## 二、基础知识
 
-### 1、语言类型
-- 语言类型
-    - 静态语言，标识符定义后不可以更改，如：go，java
-    - 动态语言，标识符定义后可以更改 ，如：python，javascript
-    - 强类型语言，不同类型直接不可以进行操作，如：python 
-    - 弱类型语言，如：javascript，`"a" + 1 = a1`
+### 1、基本常识
+- 简介
+    - 由荷兰程序员 Guido van Rossum 于1989年圣诞节期间开发，1991年正式发布，首个版本是0.9.0
+    - 其名称源自 Guido 喜爱的英国喜剧团体 Monty Python，与蟒蛇无关
+    - Python的版本在持续演进，其中 Python 2.x 和 3.x 系列并存了一段时间，但现在 3.x 系列是主要发展方
+        - Python 2.x 系列: 2000年发布，稳定版本为Python 2.7，但因设计缺陷于2020年1月终止支持
+        - Python 3.x系列: 2008年推出，通过清理语法冗余、优化编码规范实现现代化，但不兼容
 
-### 2、计算机组成
+- 计算机组成
     输入设备 → 存储器 → 输出设备
               ||   |
      CPU:  运算器  控制器 
 
-- CPU：包含 寄存器 和 多级缓存 cache
+- CPU: 包含 寄存器 和 多级缓存 cache
 
-- 缓存命中：始端用户访问加速节点时，如果该节点有缓存住了要被访问的数据时就叫做命中，如果没有的话需要回原服务器取，就是没有命中。取数据的过程与用户访问是同步进行的，所以即使是重新取的新数据，用户也不会感觉到有延时。 命中率=命中数/(命中数+没有命中数)， 缓存命中率是判断加速效果好坏的重要因素之一
+- 缓存命中: 始端用户访问加速节点时，如果该节点有缓存住了要被访问的数据时就叫做命中，如果没有的话需要回原服务器取，就是没有命中。取数据的过程与用户访问是同步进行的，所以即使是重新取的新数据，用户也不会感觉到有延时。 命中率=命中数/(命中数+没有命中数)， 缓存命中率是判断加速效果好坏的重要因素之一
 
-- 晶体振荡器：有一些电子设备需要频率高度稳定的交流信号，而LC振荡器稳定性较差，频率容易漂移(即产生的交流信号频率容易变化)。在振荡器中采用一个特殊的元件——石英晶体，可以产生高度稳定的信号，这种采用石英晶体的振荡器称为晶体振荡器。
+- 晶体振荡器: 有一些电子设备需要频率高度稳定的交流信号，而LC振荡器稳定性较差，频率容易漂移(即产生的交流信号频率容易变化)。在振荡器中采用一个特殊的元件——石英晶体，可以产生高度稳定的信号，这种采用石英晶体的振荡器称为晶体振荡器。
 
-- 南北桥：靠近CPU的为北桥芯片，主要负责控制AGP显卡、内存与CPU之间的数据交换；靠近PCI槽的为南桥芯片，主要负责软驱、硬盘、键盘以及附加卡的数据交换。
+- 南北桥: 靠近CPU的为北桥芯片，主要负责控制AGP显卡、内存与CPU之间的数据交换；靠近PCI槽的为南桥芯片，主要负责软驱、硬盘、键盘以及附加卡的数据交换。
+
+### 2、基础语法
+- 语言类型
+    - 静态语言，标识符定义后不可以更改，如: go，java
+    - 动态语言，标识符定义后可以更改 ，如: python，javascript
+    - 强类型语言，不同类型直接不可以进行操作，如: python 
+    - 弱类型语言，如: javascript，`"a" + 1 = a1`
+
+- 注释
+    - `#` 注释: 用于注释整行或单行的尾部
+    - '''或""": 多行注释
+
+- 缩进
+    - Python 使用缩进(indentation)来代表代码块的开始和结束
+    - 常见的需要缩进的场合包括`for`循环、`while`循环、`if...else...`判断语句、函数定义以及类定义等
+    - 同一缩进级别里的代码属于同一逻辑块
+    - 这些需要使用缩进的场合往往都是需要使用冒号`:`来表示下一行要使用缩进
+
+- 变量
+    - 变量(variable)是用于存储数据值的标识符，用于引用内存中的值，这些值可以是数字、字符串、典、函数等各种类型的数据
+    - Python 的变量属于动态类型，这意味着可以在运行时为变量分配不同类型的值，而不需要提前的类型，Python 解释器会根据所赋予的值自动确定变量的类型
+    - 变量在本质上是内存地址的引用，还可以通过`id()`函数来查看地址变量值的内存地址
+    - 变量命名规则
+        - 字符组成规范
+            - 变量名只能包含字母(a-z, A-Z)、数字(0-9)和下划线(_)
+            - 禁止使用特殊字符: 如 $、@、# 等符号会导致语法错误
+            - 禁止以数字开头: 例如 2nd_place 非法，但 _2nd_place 或 place2 合法
+        - 保留字限制
+            - 不能使用Python的保留关键字(如if、for、while等)，否则将会导致语法错误
+            - 查看所有关键字的方法: 
+        - 大小写敏感
+```python
+# 查看所有关键字的方法
+import keyword
+print(keyword.kwlist)
+```
+ 
+- 变量命名
+    - 小驼峰命名法(lower camel case)，如 firstName、totalAmount
+    - 大驼峰命名法(upper camel case)，如 FirstName、TotalAmount
+
+- 导包(import)
+    - 包(Package)
+        - Python 中，包是一种组织模块的层级结构，其本质是一个包含特定文件的文件夹，含有一组相关的数的集合，用于实现特定的功能或解决特定领域的问题
+        - Python 中有很多常用的包，包括数据处理和可视化、机器学习和深度学习、网络编程、Web开发等
+    - 导入包
+        - 导入包的主要目的是在代码中调用包内定义的功能，包括函数、类或变量，可避免重复编写代码
+```python
+import mypackage # 导入包(需通过包名访问内部模块)
+from mypackage import module1 # 导入包中的模块
+from mypackage.module1 import my_function # 直接使用函数
+import mypackage.module1 as mod1 # 别名简化调用
+```
 
 ### 3、数据类型
 
 #### a、数值型
 - 整型 int
     - 如 1
+    - 占 4 个字节
 
 - 浮点型 float
     - 如 1.23、3E-2
+    - 占 8 个字节
 
 - 复数 complex
     - 如 1 + 2j、1.1 + 2.2j
